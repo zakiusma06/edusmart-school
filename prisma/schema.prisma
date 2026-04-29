@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  nom       String
+  prenom    String
+  role      String   // "ADMIN" | "PROF" | "PARENT"
+  createdAt DateTime @default(now())
+
+  prof      Prof?
+  parent    Parent?
+}
+
+model Eleve {
+  id            String   @id @default(cuid())
+  nom           String
+  prenom        String
+  dateNaissance String
+  classeId      String
+  parentId      String?
+  statut        String   @default("actif")
+  createdAt     DateTime @default(now())
+
+  classe        Classe   @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  parent        Parent?  @relation(fields: [parentId], references: [id])
+  absences      Absence[]
+  notes         Note[]
+  paiements     Paiement[]
+}
+
+model Classe {
+  id      String @id @default(cuid())
+  nom     String // "4ème A"
+  niveau  String // "4ème"
+  profId  String?
+
+  prof    Prof?    @relation(fields: [profId], references: [id])
+  eleves  Eleve[]
+  cours   Cours[]
+}
+
+model Prof {
+  id      String @id @default(cuid())
+  userId  String @unique
+  matiere String
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classes Classe[]
+  cours   Cours[]
+  notes   Note[]
+}
+
+model Parent {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eleves Eleve[]
+}
+
+model Absence {
+  id            String   @id @default(cuid())
+  eleveId       String
+  date          String
+  matiere       String
+  justifiee     Boolean  @default(false)
+  justification String?
+  createdAt     DateTime @default(now())
+
+  eleve         Eleve    @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  eleveId     String
+  profId      String?
+  matiere     String
+  valeur      Float
+  sur         Float    @default(20)
+  type        String   // "Devoir" | "Contrôle" | "Participation"
+  date        String
+  commentaire String?
+
+  eleve       Eleve    @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  prof        Prof?    @relation(fields: [profId], references: [id])
+}
+
+model Paiement {
+  id           String  @id @default(cuid())
+  eleveId      String
+  montant      Float
+  mois         String
+  statut       String  @default("en_attente") // "payé" | "en_attente" | "en_retard"
+  datePaiement String?
+
+  eleve        Eleve   @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+}
+
+model Cours {
+  id         String @id @default(cuid())
+  classeId   String
+  profId     String
+  matiere    String
+  jour       String
+  heureDebut String
+  heureFin   String
+  salle      String
+
+  classe     Classe @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  prof       Prof   @relation(fields: [profId], references: [id], onDelete: Cascade)
+}
+
+model Matiere {
+  id               String @id @default(cuid())
+  nom              String @unique
+  heuresParSemaine Int
+  priorite         String @default("moyenne")
+}
+
+model Inventaire {
+  id          String  @id @default(cuid())
+  produit     String
+  categorie   String
+  quantite    Int
+  quantiteMin Int     @default(5)
+  expiration  String?
+  statut      String  @default("normal")
+}
+
+model Evenement {
+  id          String @id @default(cuid())
+  titre       String
+  description String?
+  date        String
+  type        String
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  message   String
+  type      String
+  lu        Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
