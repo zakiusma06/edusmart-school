@@ -18,7 +18,7 @@ export default function ProfNotesPage() {
       .then(d => { setNotes(d); setLoading(false); });
   }, [profId]);
 
-  const matieres = [...new Set(notes.map(n => n.matiere))];
+  const matieres = Array.from(new Set(notes.map(n => n.matiere)));
   const filtered = filter ? notes.filter(n => n.matiere === filter) : notes;
   const avg = filtered.length > 0 ? (filtered.reduce((s, n) => s + n.valeur, 0) / filtered.length).toFixed(1) : null;
 

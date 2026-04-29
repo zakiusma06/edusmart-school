@@ -11,7 +11,7 @@ export default function ClassesPage() {
     fetch("/api/classes").then(r => r.json()).then(d => { setClasses(d); setLoading(false); });
   }, []);
 
-  const niveaux = [...new Set(classes.map(c => c.niveau))].sort();
+  const niveaux = Array.from(new Set(classes.map(c => c.niveau))).sort();
 
   return (
     <div className="space-y-5 max-w-[1000px]">

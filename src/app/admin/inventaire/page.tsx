@@ -48,7 +48,7 @@ export default function InventairePage() {
   };
 
   const bas = items.filter(i => i.statut === "bas").length;
-  const categories = [...new Set(items.map(i => i.categorie))];
+  const categories = Array.from(new Set(items.map(i => i.categorie)));
 
   return (
     <div className="space-y-5 max-w-[1000px]">
