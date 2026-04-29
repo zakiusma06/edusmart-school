@@ -64,7 +64,7 @@ export default function EmploiDuTempsIA() {
   }
 
   const uniqueClasses = result?.cours
-    ? [...new Map(result.cours.map((c: any) => [c.classeId, { id: c.classeId, nom: c.classe.nom }])).values()]
+    ? Array.from(new Map(result.cours.map((c: any) => [c.classeId, { id: c.classeId, nom: c.classe.nom }])).values())
     : classes;
 
   return (
